@@ -4,5 +4,6 @@ node_modules/
 .migration/
 .DS_Store
 *.log
-.env*.local
+.env*
+!.env.example
 .secrets/

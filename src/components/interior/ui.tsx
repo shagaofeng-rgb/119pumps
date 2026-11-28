@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { productCategory, types, type InteriorPage } from "@/lib/interior";
+import { contactPath, productCategory, types, type InteriorPage } from "@/lib/interior";
 
 export function LocalLink(props: ComponentProps<typeof Link>) {
   return <Link prefetch={false} {...props} />;
@@ -76,6 +76,6 @@ export function Slot({ icon, title, children }: { icon: string; title: string; c
   return <div className="slot"><Icon name={icon} /><h3>{title}</h3><p>{children}</p></div>;
 }
 
-export function Banner({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="banner"><div><h2>{title}</h2><p>{children}</p></div><Action href="/contact.html" primary>Request a quote</Action></div>;
+export function Banner({ title, children, href = contactPath }: { title: string; children: ReactNode; href?: string }) {
+  return <div className="banner"><div><h2>{title}</h2><p>{children}</p></div><Action href={href} primary>Request a quote</Action></div>;
 }

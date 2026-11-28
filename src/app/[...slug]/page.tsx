@@ -5,7 +5,7 @@ import { InteriorContent } from "@/components/interior/Content";
 import { canonicalSiteOrigin } from "@/config/site";
 import { canonicalPagePath } from "@/lib/links";
 import { getAllPages, getPage } from "@/lib/site";
-import { interiorPage, listingEntries, productCategory } from "@/lib/interior";
+import { contactPath, interiorPage, listingEntries, productCategory } from "@/lib/interior";
 
 type Props = { params: Promise<{ slug: string[] }> };
 
@@ -14,7 +14,7 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   const seen = new Set<string>();
-  return getAllPages().filter((page) => page.path !== "/" && !["/search", "/panorama"].includes(page.path)).map((page) => ({ slug: page.path.split("/").filter(Boolean) })).filter(({ slug }) => {
+  return getAllPages().filter((page) => !["/", "/search", "/panorama", contactPath].includes(page.path)).map((page) => ({ slug: page.path.split("/").filter(Boolean) })).filter(({ slug }) => {
     const key = slug.join("/");
     if (seen.has(key)) return false;
     seen.add(key);
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title = view.name;
     const category = productCategory(view)?.name;
     const materials = view.sections?.length ? "View product images, specifications and technical information." : "View the product images and available specifications.";
-    description = `${view.name}${category && !view.name.toLowerCase().includes(category.toLowerCase()) ? ` in ${category}` : ""}. ${materials}`;
+    description = `${view.name}${category && !view.name.toLowerCase().includes(category.toLowerCase()) ? ` in ${category}` : ""}. ${view.verificationNote ?? materials}`;
   } else if (view && ["product-list", "faq-list", "news-list", "index", "gallery"].includes(view.t)) {
     title = view.name;
     const firstItems = listingEntries(view).slice(0, 2).map((entry) => entry.name).join("; ");

@@ -8,6 +8,7 @@ import json,re
 
 root=Path(__file__).resolve().parent.parent
 source=json.loads((root/'src/data/site.json').read_text())
+product_review=json.loads((root/'src/data/product-verification.json').read_text())
 pack={}
 fallback='product-placeholder.svg'
 public=root/'public'
@@ -83,6 +84,11 @@ for raw,x in source.items():
     b=BeautifulSoup(h,'html.parser')
     if t=='product' or p.startswith('/yincang/'):
         d['t']='product'; d['name']=plain(b.select_one('.protop_right h1') or b.h1) or d['name'].split('|')[0].strip()
+        if p == product_review['path']:
+            d['name'] = product_review['name']
+            d['verificationNote'] = product_review['note']
+            d['related'] = links(b.select_one('.sub_right'), p.rsplit('/', 1)[0] + '/')[:14]
+            continue
         if p.startswith('/yincang/'):d['hidden']=True
         imgs=get_images(b.select_one('.protop_left'))
         if imgs:d['photos']=imgs
@@ -137,7 +143,7 @@ for raw,x in source.items():
         thumbs={}
         for a in wrap.select('a[href]'):
             u=canonical(a['href']); img=a.find('img')
-            if u in d['links'] and img:
+            if u in d['links'] and u != product_review['path'] and img:
                 if (pic:=asset_image(img.get('src'))):thumbs[u]=pic
         if thumbs:d['thumbs']=thumbs
     elif p in {'/product-index.html','/site-index.html'}:

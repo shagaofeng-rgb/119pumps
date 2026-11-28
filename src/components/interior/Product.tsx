@@ -1,4 +1,5 @@
-import { contactPath, pagesOfType, productCategory, references, type InteriorPage } from "@/lib/interior";
+import { pagesOfType, productCategory, references, type InteriorPage } from "@/lib/interior";
+import { productInquiryHref } from "@/lib/inquiry-products";
 import { Action, Banner, Card, Icon, Notice, SectionHeading } from "./ui";
 import { ProductMedia } from "./ProductMedia";
 import { ProductTabs } from "./ProductTabs";
@@ -20,7 +21,7 @@ export function Product({ page }: { page: InteriorPage }) {
   const items = (related.length ? related : fallback).slice(0, 3);
   const noun = page.p.includes("/spare-parts-") ? "Part details" : page.p.startsWith("/fire-pump-system/") ? "Package configuration"
     : page.p.includes("/mobile-pump-") ? "Mobile unit configuration" : "Performance summary";
-  const inquiry = `${contactPath}?product=${encodeURIComponent(page.name)}`;
+  const inquiry = productInquiryHref(page);
 
   return <div className="wrap">
     <section className="product">
@@ -29,22 +30,22 @@ export function Product({ page }: { page: InteriorPage }) {
       <div className="product-summary"><p className="lede">{noun}</p>
         {page.specs?.length ? <dl className="specs">{page.specs.map(([key, value], i) => <div className="spec" key={i}>
           <dt className="row"><Icon name={specIcon(key)} />{key}</dt><dd>{value}</dd>
-        </div>)}</dl> : <Notice>Model specifications are pending.</Notice>}
+        </div>)}</dl> : <Notice>{page.verificationNote ?? "Model specifications are pending."}</Notice>}
         <div className="actions">
           <Action href={inquiry} primary>Request a quote</Action>
           {technical >= 0 ? <a href="#product-data" className="btn"><Icon name="clipboard-list" />Technical data</a>
             : category && <Action href={category.p} icon="arrow-left">Browse category</Action>}
         </div>
-        <p className="fine spec-source">Values are from archived product information. Confirm the current model datasheet before selection.</p>
+        {!page.verificationNote && <p className="fine spec-source">Values are from archived product information. Confirm the current model datasheet before selection.</p>}
       </div>
     </section>
     {sections.length ? <ProductTabs key={page.p} labels={sections.map(([label]) => label)} technical={technical}
       panels={sections.map(([, html], i) => <div key={i} dangerouslySetInnerHTML={{ __html: html }} />)} />
-      : <Notice>Detailed drawings and technical documents will appear here when available.</Notice>}
+      : !page.verificationNote && <Notice>Detailed drawings and technical documents will appear here when available.</Notice>}
     {items.length > 0 && <section className="related">
       <SectionHeading action={category && <Action href={category.p}>View category</Action>}>Related equipment</SectionHeading>
       <div className="grid">{items.map((p) => <Card key={p.p} page={p} />)}</div>
     </section>}
-    <section className="related"><Banner title="Need help specifying this pump?">Have your required flow, pressure and application ready for selection.</Banner></section>
+    <section className="related"><Banner title="Need help specifying this pump?" href={inquiry}>Have your required flow, pressure and application ready for selection.</Banner></section>
   </div>;
 }

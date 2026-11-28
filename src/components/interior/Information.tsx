@@ -1,14 +1,15 @@
-import { Suspense } from "react";
+import type { ComponentProps } from "react";
 import { identity } from "@/config/identity";
-import { certificatePaths, companyPaths, mediaPaths, newsPaths, references, servicePaths, types, type InteriorPage } from "@/lib/interior";
+import { certificatePaths, companyPaths, contactPath, mediaPaths, newsPaths, references, servicePaths, types, type InteriorPage } from "@/lib/interior";
 import { Action, Chips, Heading, Icon, LocalLink, Notice, Section, SectionHeading, Slot } from "./ui";
-import { InquiryFields, InquiryFieldsFromUrl } from "./InquiryFields";
+import { InquiryFields } from "./InquiryFields";
 
 type SlotData = [icon: string, title: string, description: string];
 type Topic = [href: string, icon: string, title: string, description: string];
 
 const supportTopics: Topic[] = [
   ["/shopping-guide.html", "clipboard-list", "Prepare a pump enquiry", "Gather the design duty, drive, site conditions and documentation requirements."],
+  [contactPath, "mail", "Contact about a project", "Find the available contact options for pump selection and project enquiries."],
   ["/faq", "circle-help", "Technical answers", "Find existing guides on pump selection, installation, testing and maintenance."],
   ["/application", "factory", "Applications and case studies", "Explore documented fire protection, water supply and wastewater installations."],
 ];
@@ -67,18 +68,29 @@ function EnquiryGuide({ page }: { page: InteriorPage }) {
   </>;
 }
 
-export function Contact({ page }: { page: InteriorPage }) {
+export function Contact({ page, form }: { page: InteriorPage; form?: ComponentProps<typeof InquiryFields> }) {
+  const hasChannel = Boolean(identity.email || identity.telephone || identity.contactUrl);
+  const hasDetails = hasChannel || Boolean(identity.legalName || identity.address);
   return <>
-    <Heading page={page} kicker="Project inquiries" summary="Tell us about the pump, application or project you are working on." dark />
-    <Section><div className="form-grid">
-      <div className="rfq"><SectionHeading>Request a quote</SectionHeading>
-        <Suspense fallback={<InquiryFields />}><InquiryFieldsFromUrl /></Suspense>
+    <Heading page={page} kicker="Project enquiries" dark
+      summary={form ? "Share your project requirements and receive an enquiry reference." : undefined} />
+    <Section><div className={hasDetails ? "form-grid" : "contact-layout"}>
+      <div className="rfq"><SectionHeading>{form ? "Request a quote" : "Online enquiries"}</SectionHeading>
+        {form ? <InquiryFields key={form.initialProduct ?? (form.unknownProduct ? "unmatched" : "new")} {...form} /> : <>
+          <Notice>{hasChannel ? "Use the contact options on this page to discuss your project." : "Online enquiries are currently unavailable."}</Notice>
+          <div className="actions">
+            <Action href="/shopping-guide.html" icon="clipboard-list">Prepare a pump enquiry</Action>
+            <Action href="/products" icon="boxes">Browse the catalog</Action>
+          </div>
+        </>}
       </div>
-      <div className="contact-channels"><SectionHeading>Contact channels</SectionHeading>
-        <Slot icon="mail" title="Email">{identity.email || "Pending verified contact details"}</Slot>
-        <Slot icon="phone" title="Telephone">{identity.telephone || "Pending verified contact details"}</Slot>
-        <Slot icon="map-pin" title="Address">{identity.address || "Pending verified contact details"}</Slot>
-      </div>
+      {hasDetails && <div className="contact-channels"><SectionHeading>Contact details</SectionHeading>
+        {identity.legalName && <p className="contact-company">{identity.legalName}</p>}
+        {identity.email && <Slot icon="mail" title="Email"><a href={identity.emailHref}>{identity.email}</a></Slot>}
+        {identity.telephone && <Slot icon="phone" title="Telephone"><a href={identity.telephoneHref}>{identity.telephone}</a></Slot>}
+        {identity.contactUrl && <Slot icon="arrow-right" title="Contact online"><a href={identity.contactUrl}>Open contact link</a></Slot>}
+        {identity.address && <Slot icon="map-pin" title="Address">{identity.address}</Slot>}
+      </div>}
     </div></Section>
   </>;
 }

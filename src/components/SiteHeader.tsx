@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { identity } from "@/config/identity";
+import productReview from "@/data/product-verification.json";
 
 const categories = [
   {
@@ -32,9 +32,9 @@ const categories = [
   {
     name: "Diesel Fire Pump",
     href: "/products/diesel-fire-pump",
-    image: "/assets/10860c8b237d3908a610.png",
+    image: "/assets/5fc6cfe8897273b8c698.png",
     products: [
-      ["UL Listed Diesel End Suction Fire Pump", "/products/diesel-fire-pump/68.html"],
+      [productReview.name, productReview.path],
       ["XBC-S Diesel Split Case Fire Pump", "/products/diesel-fire-pump/split-casing-diesel-fire-pump.html"],
       ["XBC-IS Diesel End Suction Fire Pump", "/products/diesel-fire-pump/end-suction-diesel-fire-pump.html"],
       ["XBC-D Diesel Multistage Fire Pump", "/products/diesel-fire-pump/multistage-fire-water-pump.html"],
@@ -86,7 +86,7 @@ const navigation = [
   ["Contact", "/contact.html"],
 ] as const;
 
-export function SiteHeader() {
+export function SiteHeader({ brandName }: { brandName: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -95,7 +95,7 @@ export function SiteHeader() {
 
   return <header className="site-header">
     <div className="site-top"><div className="site-wrap site-top-inner">
-      <div><Link href="/contact.html">Contact us</Link><span className="top-separator">|</span><Link href="/contact.html">Send inquiry</Link></div>
+      <div><Link href="/contact.html">Contact us</Link><span className="top-separator">|</span><Link href="/contact.html">Enquiry options</Link></div>
       <div className="site-top-right"><Link href="/panorama">Panorama</Link><span className="language-indicator">Language: English</span>
         <form className="search-form" onSubmit={(event) => {event.preventDefault(); router.push(`/search?q=${encodeURIComponent(search.trim())}`);}}>
           <input aria-label="Search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products & articles" />
@@ -104,7 +104,7 @@ export function SiteHeader() {
       </div>
     </div></div>
     <div className="site-wrap nav-inner">
-      <Link className="brand-placeholder" href="/" aria-label="Home"><span className="brand-symbol" aria-hidden="true">✦</span><span>{identity.brandName}</span></Link>
+      <Link className="brand-placeholder" href="/" aria-label="Home"><span className="brand-symbol" aria-hidden="true">✦</span><span>{brandName}</span></Link>
       <button className="mobile-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Toggle menu">☰</button>
       <nav className={open ? "site-menu is-open" : "site-menu"} aria-label="Main navigation">
         <form className="mobile-search" onSubmit={(event) => {event.preventDefault(); setOpen(false); router.push(`/search?q=${encodeURIComponent(search.trim())}`);}}><input aria-label="Search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" /><button type="submit">Search</button></form>

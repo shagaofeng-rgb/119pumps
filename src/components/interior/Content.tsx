@@ -2,11 +2,10 @@ import type { InteriorPage } from "@/lib/interior";
 import { Product } from "./Product";
 import { ApplicationListing, Catalog, Directory, ResourceListing } from "./Listing";
 import { Gallery, Reading } from "./Reading";
-import { Contact, Pending } from "./Information";
+import { Pending } from "./Information";
 import { Heading, Notice, Section } from "./ui";
 
 export function InteriorContent({ page }: { page: InteriorPage }) {
-  if (page.t === "contact") return <Contact page={page} />;
   if (page.pending || page.t === "placeholder") return <Pending page={page} />;
   switch (page.t) {
     case "product": return <Product page={page} />;

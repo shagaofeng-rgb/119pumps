@@ -14,7 +14,7 @@ export function Reading({ page }: { page: InteriorPage }) {
       <p className="kicker">{types[page.t]?.[0]}</p><h1>{page.name}</h1>
       {page.date && <div className="meta"><Icon name="calendar" /><time dateTime={page.date}>{page.date}</time></div>}
       {page.body ? <div className="rich" dangerouslySetInnerHTML={{ __html: page.body }} /> : <Notice>Source text is not available.</Notice>}
-      {isCase && <Banner title="Planning a similar project?">Share the site conditions and required performance once inquiry delivery is available.</Banner>}
+      {isCase && <Banner title="Planning a similar project?">Have your site conditions and required performance ready when you enquire.</Banner>}
       {isFaq && <div className="actions"><Action href="/products">Browse equipment</Action></div>}
     </article>
     <aside className="side-note">

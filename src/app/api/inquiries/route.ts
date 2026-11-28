@@ -1,0 +1,60 @@
+import { after } from "next/server";
+import { getInquirySettings } from "@/config/identity";
+import { canonicalSiteOrigin } from "@/config/site";
+import type { InquiryResponse } from "@/lib/inquiry-fields";
+import { readInquiryJson } from "@/lib/inquiry-http";
+import { notifyInquiry } from "@/lib/inquiry-notifications";
+import { inquiryDatabaseErrorCode, inquiryRetrySeconds, inquirySource, saveInquiry, validateInquiry } from "@/lib/inquiry-store";
+
+export const maxDuration = 20;
+
+function reply(data: InquiryResponse, status: number, headers?: Record<string, string>) {
+  return Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
+}
+
+export async function POST(request: Request) {
+  const settings = getInquirySettings();
+  const unavailable = "Online enquiries are temporarily unavailable. Please try again later.";
+  if (!settings) return reply({ ok: false, error: unavailable }, 503);
+
+  const origin = request.headers.get("origin");
+  const url = new URL(request.url);
+  const host = request.headers.get("host") ?? url.host;
+  const forwardedProtocol = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const protocol = forwardedProtocol === "https" || forwardedProtocol === "http" ? `${forwardedProtocol}:` : url.protocol;
+  // The adapter can construct request.url with an internal hostname.
+  if (origin && ![url.origin, `${protocol}//${host}`, canonicalSiteOrigin].includes(origin)) {
+    return reply({ ok: false, error: "Submit the enquiry from the contact page." }, 403);
+  }
+
+  const body = await readInquiryJson(request);
+  if ("error" in body) return reply({ ok: false, error: body.error }, body.status);
+  const checked = validateInquiry(body.data);
+  if ("fields" in checked) {
+    return reply({ ok: false, error: "Check the highlighted fields and try again.", fields: checked.fields }, 400);
+  }
+  const source = inquirySource(request, settings.rateLimitKey);
+  if (!source) return reply({ ok: false, error: unavailable }, 503);
+
+  let saved;
+  try {
+    saved = await saveInquiry(settings, checked.data, source);
+  } catch (error) {
+    console.error("Inquiry storage failed", inquiryDatabaseErrorCode(error));
+    return reply({ ok: false, error: "We couldn’t confirm your enquiry. Your details are still in the form. Please try again." }, 503);
+  }
+  if (!saved) {
+    return reply({ ok: false, error: "Too many enquiries in a short time. Please wait 15 minutes and try again." },
+      429, { "Retry-After": String(inquiryRetrySeconds) });
+  }
+
+  const { reference, duplicate } = saved;
+  after(async () => {
+    try {
+      await notifyInquiry(settings, reference);
+    } catch (error) {
+      console.error("Could not update inquiry notification", reference, inquiryDatabaseErrorCode(error));
+    }
+  });
+  return reply({ ok: true, reference }, duplicate ? 200 : 201);
+}

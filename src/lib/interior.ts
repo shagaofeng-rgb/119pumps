@@ -12,6 +12,7 @@ export type InteriorPage = {
   photos?: string[];
   specs?: [string, string][];
   sections?: [string, string][];
+  verificationNote?: string;
   links?: string[];
   related?: string[];
   thumbs?: Record<string, string>;
