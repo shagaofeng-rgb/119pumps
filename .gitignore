@@ -4,6 +4,7 @@ node_modules/
 .migration/
 .DS_Store
 *.log
+*.tsbuildinfo
 .env*
 !.env.example
 .secrets/

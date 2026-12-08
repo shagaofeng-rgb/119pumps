@@ -3,7 +3,7 @@ import { Contact } from "@/components/interior/Information";
 import { InteriorShell } from "@/components/interior/Shell";
 import { getInquirySettings, identity } from "@/config/identity";
 import { contactPath, type InteriorPage } from "@/lib/interior";
-import { inquiryOptions, resolveInquiryProduct } from "@/lib/inquiry-products";
+import { inquiryChoices } from "@/lib/inquiry-products";
 
 const page: InteriorPage = { p: contactPath, t: "contact", name: "Contact us" };
 
@@ -16,12 +16,12 @@ export const metadata: Metadata = {
 
 export default async function ContactPage({ searchParams }: PageProps<"/contact.html">) {
   const { product } = await searchParams;
-  const model = resolveInquiryProduct(product);
-  const form = getInquirySettings() ? {
+  const catalog = getInquirySettings() ? await inquiryChoices(product) : undefined;
+  const form = catalog ? {
     endpoint: identity.inquiryEndpoint,
-    options: inquiryOptions,
-    initialProduct: model?.p,
-    unknownProduct: Boolean(product && !model),
+    options: catalog.options,
+    initialProduct: catalog.model?.p,
+    unknownProduct: Boolean(product && !catalog.model),
   } : undefined;
 
   return <InteriorShell page={page}><Contact page={page} form={form} /></InteriorShell>;

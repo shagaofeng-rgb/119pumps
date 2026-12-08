@@ -161,3 +161,9 @@ button,input{font:inherit}
   .legacy-content.page-type-product-list .sub_pro .pro_left ul>li .pic img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
   .legacy-content.page-type-product-list .sub_pro .pro_left ul>li dl{width:55%}
 }
+.visitor-privacy {position:fixed;bottom:12px;left:12px;z-index:30;max-width:min(355px,calc(100vw - 24px));font:14px/1.45 system-ui;color:#15253b}
+.visitor-privacy div {padding:14px;background:#fff;border:1px solid #bcc9da;border-radius:8px;box-shadow:0 3px 20px #13243a22}
+.visitor-privacy p {margin:0 0 8px}
+.visitor-privacy span {display:flex;gap:8px;flex-wrap:wrap}
+.visitor-privacy button {border:1px solid #ced6e3;background:#fff;color:#15253b;border-radius:6px;padding:8px 10px;cursor:pointer;font:inherit}
+.visitor-privacy span button {flex:1;min-height:42px}

@@ -1,6 +1,7 @@
 import {
   applicationCategories, archivedPages, listingEntries, listScope, newsPaths, pagesOfType, productCategories, references, type InteriorPage,
 } from "@/lib/interior";
+import { publicEntries, type PublicContent } from "@/lib/admin/public-content";
 import { Banner, Card, Chips, Heading, Icon, LocalLink, Row, Section, SectionHeading } from "./ui";
 import { ListFilter } from "./ListFilter";
 
@@ -27,22 +28,23 @@ function FilteredEntries({ page, items, grid, count, placeholder, news = false, 
 }) {
   return <ListFilter key={page.p} scope={scope ?? page.base ?? page.p} grid={grid} initialCount={count} placeholder={placeholder}
     labels={items.map((p) => [p.name, p.p, ...p.specs?.flat() ?? []].join(" ").toLowerCase())}
-    items={items.map((p, i) => grid ? <Card key={p.p} page={p} action={news ? "Read article" : "View specifications"} editorial={news} photo={page.thumbs?.[p.p]} eager={i < 3} />
+    items={items.map((p, i) => grid ? <Card key={p.p} page={p} action={news ? "Read article" : "View specifications"} editorial={news} photo={p.photoAlt || p.categoryPath ? p.photos?.[0] : page.thumbs?.[p.p]} eager={i < 3} />
       : <Row key={p.p} page={p} />)} />;
 }
 
-export function Catalog({ page }: { page: InteriorPage }) {
+export function Catalog({ page, items, categories = productCategories }: { page: InteriorPage; items?: InteriorPage[]; categories?: InteriorPage[] }) {
   const base = page.base ?? page.p;
   const allProducts = base === "/products";
   return <>
-    <Heading page={page} kicker="Equipment catalog" dark summary={allProducts ? "Browse fire protection, water supply and industrial pumping equipment." : "Browse available equipment and compare published specifications."} />
+    <Heading page={page} kicker="Equipment catalog" dark summary={page.excerpt || (allProducts ? "Browse fire protection, water supply and industrial pumping equipment." : "Browse available equipment and compare published specifications.")} />
     <Section><div className="catalog">
       <nav className="filters" aria-label="Equipment categories"><h2>Equipment categories</h2>
-        {[...productCategories].sort((a, b) => Number(b.p === "/products") - Number(a.p === "/products")).map((p) => <LocalLink key={p.p} href={p.p} aria-current={p.p === base ? "page" : undefined}>{p.name}<Icon name="chevron-right" /></LocalLink>)}
+        {[...categories].sort((a, b) => Number(b.p === "/products") - Number(a.p === "/products")).map((p) => <LocalLink key={p.p} href={p.p} aria-current={p.p === base ? "page" : undefined}>{p.name}<Icon name="chevron-right" /></LocalLink>)}
       </nav>
       <div>
         {allProducts && !page.page && <Chips pages={references(["/fire-pump-system", "/products/diesel-fire-pump", "/products/electric-fire-pump", "/products/mobile-pump-unit", "/products/water-pump"])} active={base} />}
-        <FilteredEntries page={page} items={listingEntries(page)} grid count={`${listScope(page).length} products in catalog`} placeholder="Filter by model or name" />
+        {page.plainBody && <p className="managed-copy">{page.plainBody}</p>}
+        <FilteredEntries page={page} items={items ?? listingEntries(page)} grid count={items ? `${items.length} products on this page` : `${listScope(page).length} products in catalog`} placeholder="Filter by model or name" />
         <Pagination page={page} />
         {allProducts && <p className="catalog-directory"><LocalLink href="/product-index.html" className="text-link">Open the complete product index <Icon name="arrow-right" /></LocalLink></p>}
       </div>
@@ -50,14 +52,14 @@ export function Catalog({ page }: { page: InteriorPage }) {
   </>;
 }
 
-export function ResourceListing({ page }: { page: InteriorPage }) {
+export function ResourceListing({ page, items }: { page: InteriorPage; items?: InteriorPage[] }) {
   const faq = page.t === "faq-list";
   return <>
     <Heading page={page} kicker={faq ? "Knowledge base" : "News and resources"} dark={!faq}
       summary={faq ? "Answers about selection, installation, testing and maintenance." : "Updates and practical reading on pumps and fire protection."} />
     <Section>
       {!faq && <Chips pages={references(newsPaths)} active={page.base ?? page.p} />}
-      <FilteredEntries page={page} items={listingEntries(page)} grid={!faq} news={!faq} count={faq ? "Browse technical questions" : "Browse articles"} placeholder="Filter by topic" />
+      <FilteredEntries page={page} items={items ?? listingEntries(page)} grid={!faq} news={!faq} count={faq ? "Browse technical questions" : "Browse articles"} placeholder="Filter by topic" />
       <Pagination page={page} />
     </Section>
   </>;
@@ -81,12 +83,13 @@ export function ApplicationListing({ page }: { page: InteriorPage }) {
   </>;
 }
 
-export function Directory({ page }: { page: InteriorPage }) {
+export function Directory({ page, cms }: { page: InteriorPage; cms?: PublicContent }) {
   const products = page.p === "/product-index.html";
   const links = page.links ?? [];
-  const entries = products
+  const archive = products
     ? references([...links, ...pagesOfType("product").map((p) => p.p)]).filter((p) => p.t === "product" && !p.pending && !p.hidden)
     : references([...links, ...productCategories.map((p) => p.p), ...applicationCategories.map((p) => p.p), "/faq", "/industry-news", "/service.html", "/gellary", "/product-index.html"]).filter((p) => p.p !== page.p && !p.base);
+  const entries = cms?.size ? publicEntries(archive, cms, (entry) => products ? entry.kind === "product" : entry.kind === "category") : archive;
   return <>
     <Heading page={page} kicker="Directory" summary={products ? "Browse the complete equipment index." : "Find products, applications and resources by section."} />
     <Section><FilteredEntries page={page} items={entries} grid={false} count={products ? "Products" : "Site sections"} placeholder="Filter this index" scope={products ? "/products" : undefined} /></Section>

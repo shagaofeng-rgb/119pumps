@@ -13,6 +13,11 @@ export type InteriorPage = {
   specs?: [string, string][];
   sections?: [string, string][];
   verificationNote?: string;
+  plainBody?: string;
+  sourceUrl?: string;
+  photoAlt?: string;
+  categoryPath?: string;
+  categoryName?: string;
   links?: string[];
   related?: string[];
   thumbs?: Record<string, string>;
@@ -81,7 +86,7 @@ export const applicationCategories = pagesOfType("case-list");
 
 export function productCategory(page: InteriorPage) {
   const group = page.p.startsWith("/fire-pump-system/") ? "/fire-pump-system" : page.p.split("/").slice(0, 3).join("/");
-  return interiorPage(group) ?? interiorPage("/products");
+  return (page.categoryPath ? interiorPage(page.categoryPath) : undefined) ?? interiorPage(group) ?? interiorPage("/products");
 }
 
 export function parentPage(page: InteriorPage): InteriorPage | undefined {

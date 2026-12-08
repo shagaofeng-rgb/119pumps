@@ -1,5 +1,6 @@
 import "server-only";
 import { isInquiryEmail } from "@/lib/inquiry-fields";
+import { databaseUrl as configuredDatabaseUrl } from "@/lib/admin/config.mjs";
 
 function approvedContactUrl(value: string | undefined) {
   try {
@@ -30,7 +31,7 @@ export const identity = {
 export function getInquirySettings() {
   if (process.env.INQUIRY_ENABLED !== "true") return;
 
-  const databaseUrl = process.env.INQUIRY_DATABASE_URL?.trim();
+  const databaseUrl = configuredDatabaseUrl();
   const apiKey = process.env.INQUIRY_RESEND_API_KEY?.trim();
   const from = process.env.INQUIRY_FROM_EMAIL?.trim() ?? "";
   const to = process.env.INQUIRY_RECIPIENT_EMAIL?.trim() ?? "";

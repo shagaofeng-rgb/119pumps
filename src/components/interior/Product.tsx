@@ -12,8 +12,8 @@ function specIcon(name: string) {
   return "circle-dot";
 }
 
-export function Product({ page }: { page: InteriorPage }) {
-  const category = productCategory(page);
+export function Product({ page, categoryOverride }: { page: InteriorPage; categoryOverride?: InteriorPage }) {
+  const category = categoryOverride ?? productCategory(page);
   const sections = page.sections ?? [];
   const technical = sections.findIndex(([name]) => /technical|specific|param|data/i.test(name));
   const related = references(page.related).filter((p) => p.t === "product" && p.p !== page.p && !p.pending && !p.hidden);
@@ -25,8 +25,9 @@ export function Product({ page }: { page: InteriorPage }) {
 
   return <div className="wrap">
     <section className="product">
-      <div className="product-heading"><p className="kicker">{category?.name ?? "Industrial pumps"}</p><h1>{page.name}</h1></div>
-      <div className="product-gallery"><ProductMedia key={page.p} name={page.name} photos={page.photos ?? []} /></div>
+      <div className="product-heading"><p className="kicker">{page.categoryName || category?.name || "Industrial pumps"}</p><h1>{page.name}</h1>
+        {page.excerpt && <p className="fine">{page.excerpt}</p>}</div>
+      <div className="product-gallery"><ProductMedia key={page.p} name={page.name} alt={page.photoAlt} photos={page.photos ?? []} /></div>
       <div className="product-summary"><p className="lede">{noun}</p>
         {page.specs?.length ? <dl className="specs">{page.specs.map(([key, value], i) => <div className="spec" key={i}>
           <dt className="row"><Icon name={specIcon(key)} />{key}</dt><dd>{value}</dd>
@@ -39,6 +40,7 @@ export function Product({ page }: { page: InteriorPage }) {
         {!page.verificationNote && <p className="fine spec-source">Values are from archived product information. Confirm the current model datasheet before selection.</p>}
       </div>
     </section>
+    {page.plainBody && <section className="related"><SectionHeading>Product details</SectionHeading><p className="managed-copy">{page.plainBody}</p></section>}
     {sections.length ? <ProductTabs key={page.p} labels={sections.map(([label]) => label)} technical={technical}
       panels={sections.map(([, html], i) => <div key={i} dangerouslySetInnerHTML={{ __html: html }} />)} />
       : !page.verificationNote && <Notice>Detailed drawings and technical documents will appear here when available.</Notice>}

@@ -8,14 +8,14 @@ import { inquiryProduct } from "./inquiry-products";
 
 type Inquiry = { productPath: string | null; productName: string; email: string; requirements: string };
 
-export function validateInquiry(input: unknown): { data: Inquiry } | { fields: InquiryFieldErrors } {
+export async function validateInquiry(input: unknown): Promise<{ data: Inquiry } | { fields: InquiryFieldErrors }> {
   const body = input && typeof input === "object" && !Array.isArray(input) ? input as Record<string, unknown> : {};
   const text = (value: unknown) => typeof value === "string" ? value.replace(/\r\n?/g, "\n").trim() : "";
   const product = text(body.product);
   const model = text(body.otherModel);
   const email = text(body.email);
   const requirements = text(body.requirements);
-  const chosen = product.length <= inquiryLengths.product ? inquiryProduct(product) : undefined;
+  const chosen = product.startsWith("/") && product.length <= inquiryLengths.product ? await inquiryProduct(product) : undefined;
   const fields: InquiryFieldErrors = {};
 
   if (!chosen && product !== otherProduct) fields.product = "Choose a product or select Not sure / other model.";

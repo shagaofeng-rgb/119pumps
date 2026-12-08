@@ -24,6 +24,7 @@ export function InquiryFields({ endpoint, options, initialProduct = "", unknownP
   const [outcome, setOutcome] = useState<InquiryResponse>();
   const [pending, setPending] = useState(false);
   const inFlight = useRef(false);
+  const started = useRef(false);
   const fields = outcome?.ok === false ? outcome.fields : undefined;
   const showModelHelp = unknownProduct && !product;
 
@@ -31,6 +32,7 @@ export function InquiryFields({ endpoint, options, initialProduct = "", unknownP
     event.preventDefault();
     if (inFlight.current) return;
     inFlight.current = true;
+    document.dispatchEvent(new CustomEvent("pumps-inquiry", { detail: "form_submit_attempt" }));
     const body = Object.fromEntries(new FormData(event.currentTarget));
     setPending(true);
     setOutcome(undefined);
@@ -45,9 +47,11 @@ export function InquiryFields({ endpoint, options, initialProduct = "", unknownP
       if (response.ok && result?.ok === true && inquiryReference.test(result.reference)) {
         setOutcome(result);
       } else {
+        document.dispatchEvent(new CustomEvent("pumps-inquiry", { detail: "form_submit_error" }));
         setOutcome(result?.ok === false && typeof result.error === "string" ? result : networkFailure);
       }
     } catch {
+      document.dispatchEvent(new CustomEvent("pumps-inquiry", { detail: "form_submit_error" }));
       setOutcome(networkFailure);
     } finally {
       inFlight.current = false;
@@ -66,7 +70,12 @@ export function InquiryFields({ endpoint, options, initialProduct = "", unknownP
     </div>
     {outcome?.ok ? <button className="btn" type="button" onClick={() => { setOutcome(undefined); setProduct(initialProduct); }}>
       Send another enquiry
-    </button> : <form className="rfq-fields" method="post" action={endpoint} onSubmit={submit} aria-busy={pending}>
+    </button> : <form className="rfq-fields" method="post" action={endpoint} onSubmit={submit} aria-busy={pending}
+      onInput={() => {
+        if (started.current) return;
+        started.current = true;
+        document.dispatchEvent(new CustomEvent("pumps-inquiry", { detail: "form_start" }));
+      }}>
       <noscript><p className="notice">Enable JavaScript to send an online enquiry.</p></noscript>
       <label>Product / model
         <select name="product" value={product} onChange={(event) => setProduct(event.target.value)} required

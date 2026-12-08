@@ -6,20 +6,30 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "admin:migrate": "node --env-file-if-exists=.env.local scripts/admin.mjs migrate",
+    "admin:import": "node --env-file-if-exists=.env.local scripts/admin.mjs import",
+    "admin:user": "node --env-file-if-exists=.env.local scripts/admin.mjs user",
+    "admin:retention": "node --env-file-if-exists=.env.local scripts/admin.mjs retention",
+    "admin:test": "node scripts/test-admin.mjs"
   },
   "dependencies": {
-    "next": "16.3.8",
+    "better-auth": "1.7.29",
+    "next": "16.4.5",
+    "pg": "8.23.1",
     "postgres": "3.4.9",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@types/pg": "8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
-    "eslint-config-next": "16.3.8",
+    "eslint-config-next": "16.4.5",
+    "playwright": "1.62.1",
     "typescript": "^5.0.0"
   },
   "packageManager": "pnpm@11.25.0"

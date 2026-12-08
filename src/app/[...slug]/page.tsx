@@ -6,11 +6,12 @@ import { canonicalSiteOrigin } from "@/config/site";
 import { canonicalPagePath } from "@/lib/links";
 import { getAllPages, getPage } from "@/lib/site";
 import { contactPath, interiorPage, listingEntries, productCategory } from "@/lib/interior";
+import { getPublicContent, publicView } from "@/lib/admin/public-content";
 
 type Props = { params: Promise<{ slug: string[] }> };
 
-// The archive supplies every valid slug; unlisted URLs use the site's 404.
-export const dynamicParams = false;
+// Archive pages are prerendered. New CMS paths render on demand after publishing.
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   const seen = new Set<string>();
@@ -25,10 +26,20 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = getPage("/" + slug.join("/"));
+  const canonicalPath = canonicalPagePath(page?.path ?? "/" + slug.join("/"));
+  const entries = await getPublicContent();
+  const entry = entries.get(canonicalPath);
+  const view = publicView(entry, interiorPage(canonicalPath), entries);
+  if (!view || (!page && !entry?.doc)) return {};
+  if (entry?.doc) return {
+    title: entry.doc.seoTitle || entry.doc.title,
+    description: entry.doc.seoDescription || entry.doc.summary || page?.description || undefined,
+    alternates: { canonical: new URL(canonicalPath, canonicalSiteOrigin).toString() },
+    ...(entry.doc.noindex ? { robots: { index: false, follow: true } } : {}),
+    ...(entry.doc.image ? { openGraph: { images: [entry.doc.image] } } : {}),
+  };
   if (!page) return {};
-  const view = interiorPage(page.path);
   const pending = view?.pending || page.type === "placeholder" || page.html.includes("identity-content-pending");
-  const canonicalPath = canonicalPagePath(page.path);
   const isResourceHub = ["/service.html", "/shopping-guide.html", "/company-profile.html"].includes(canonicalPath);
   let title = page.title || "Page";
   let description = page.description || undefined;
@@ -53,8 +64,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ContentPage({ params }: Props) {
   const { slug } = await params;
   const page = getPage("/" + slug.join("/"));
-  if (!page) notFound();
-  const view = interiorPage(page.path);
-  if (!view) notFound();
-  return <InteriorShell page={view}><InteriorContent page={view} /></InteriorShell>;
+  const path = canonicalPagePath(page?.path ?? "/" + slug.join("/"));
+  const entries = await getPublicContent();
+  const entry = entries.get(path);
+  const view = publicView(entry, interiorPage(path), entries);
+  if (!view || (!page && !entry?.doc)) notFound();
+  return <InteriorShell page={view}><InteriorContent page={view} entries={entries} /></InteriorShell>;
 }
