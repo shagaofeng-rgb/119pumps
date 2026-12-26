@@ -1,4 +1,4 @@
-import { pagesOfType, productCategory, references, type InteriorPage } from "@/lib/interior";
+import { archiveBodyHtml, pagesOfType, productCategory, references, type InteriorPage } from "@/lib/interior";
 import { productInquiryHref } from "@/lib/inquiry-products";
 import { Action, Banner, Card, Icon, Notice, SectionHeading } from "./ui";
 import { ProductMedia } from "./ProductMedia";
@@ -22,12 +22,13 @@ export function Product({ page, categoryOverride }: { page: InteriorPage; catego
   const noun = page.p.includes("/spare-parts-") ? "Part details" : page.p.startsWith("/fire-pump-system/") ? "Package configuration"
     : page.p.includes("/mobile-pump-") ? "Mobile unit configuration" : "Performance summary";
   const inquiry = productInquiryHref(page);
+  const showGallery = Boolean(page.photos?.length || !page.verificationNote);
 
   return <div className="wrap">
-    <section className="product">
+    <section className={showGallery ? "product" : "product product-no-gallery"}>
       <div className="product-heading"><p className="kicker">{page.categoryName || category?.name || "Industrial pumps"}</p><h1>{page.name}</h1>
         {page.excerpt && <p className="fine">{page.excerpt}</p>}</div>
-      <div className="product-gallery"><ProductMedia key={page.p} name={page.name} alt={page.photoAlt} photos={page.photos ?? []} /></div>
+      {showGallery && <div className="product-gallery"><ProductMedia key={page.p} name={page.name} alt={page.photoAlt} photos={page.photos ?? []} /></div>}
       <div className="product-summary"><p className="lede">{noun}</p>
         {page.specs?.length ? <dl className="specs">{page.specs.map(([key, value], i) => <div className="spec" key={i}>
           <dt className="row"><Icon name={specIcon(key)} />{key}</dt><dd>{value}</dd>
@@ -42,7 +43,7 @@ export function Product({ page, categoryOverride }: { page: InteriorPage; catego
     </section>
     {page.plainBody && <section className="related"><SectionHeading>Product details</SectionHeading><p className="managed-copy">{page.plainBody}</p></section>}
     {sections.length ? <ProductTabs key={page.p} labels={sections.map(([label]) => label)} technical={technical}
-      panels={sections.map(([, html], i) => <div key={i} dangerouslySetInnerHTML={{ __html: html }} />)} />
+      panels={sections.map(([, html], i) => <div key={i} dangerouslySetInnerHTML={{ __html: archiveBodyHtml(html) }} />)} />
       : !page.verificationNote && <Notice>Detailed drawings and technical documents will appear here when available.</Notice>}
     {items.length > 0 && <section className="related">
       <SectionHeading action={category && <Action href={category.p}>View category</Action>}>Related equipment</SectionHeading>

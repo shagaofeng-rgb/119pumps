@@ -5,6 +5,12 @@ import { publicEntries, type PublicContent } from "@/lib/admin/public-content";
 import { Banner, Card, Chips, Heading, Icon, LocalLink, Row, Section, SectionHeading } from "./ui";
 import { ListFilter } from "./ListFilter";
 
+const catalogJumpLinks: Record<string, { to: string; label: string }> = {
+  "/products/diesel-fire-pump": { to: "/products/diesel-fire-pump/index_2.html", label: "Compare more diesel fire pump models" },
+  "/fire-pump-system": { to: "/fire-pump-system/index_3.html", label: "See additional fire pump system configurations" },
+  "/products/electric-fire-pump": { to: "/products/electric-fire-pump/horizontal-electric-fire-pump.html", label: "View the horizontal centrifugal pump specifications" },
+};
+
 function Pagination({ page }: { page: InteriorPage }) {
   const ordered = archivedPages(page);
   if (!ordered.length) return null;
@@ -35,6 +41,7 @@ function FilteredEntries({ page, items, grid, count, placeholder, news = false, 
 export function Catalog({ page, items, categories = productCategories }: { page: InteriorPage; items?: InteriorPage[]; categories?: InteriorPage[] }) {
   const base = page.base ?? page.p;
   const allProducts = base === "/products";
+  const jump = catalogJumpLinks[page.p];
   return <>
     <Heading page={page} kicker="Equipment catalog" dark summary={page.excerpt || (allProducts ? "Browse fire protection, water supply and industrial pumping equipment." : "Browse available equipment and compare published specifications.")} />
     <Section><div className="catalog">
@@ -44,6 +51,7 @@ export function Catalog({ page, items, categories = productCategories }: { page:
       <div>
         {allProducts && !page.page && <Chips pages={references(["/fire-pump-system", "/products/diesel-fire-pump", "/products/electric-fire-pump", "/products/mobile-pump-unit", "/products/water-pump"])} active={base} />}
         {page.plainBody && <p className="managed-copy">{page.plainBody}</p>}
+        {jump && <p><LocalLink href={jump.to} className="text-link">{jump.label}<Icon name="arrow-right" /></LocalLink></p>}
         <FilteredEntries page={page} items={items ?? listingEntries(page)} grid count={items ? `${items.length} products on this page` : `${listScope(page).length} products in catalog`} placeholder="Filter by model or name" />
         <Pagination page={page} />
         {allProducts && <p className="catalog-directory"><LocalLink href="/product-index.html" className="text-link">Open the complete product index <Icon name="arrow-right" /></LocalLink></p>}

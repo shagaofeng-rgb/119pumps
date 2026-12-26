@@ -121,7 +121,7 @@ export function SiteHeader({ brandName }: { brandName: string }) {
                   <dt className="category-title"><Link href={category.href} onClick={() => { setOpen(false); setProductsOpen(false); }}>{category.name}<i aria-hidden="true" /></Link></dt>
                   {category.products.map(([name, path]) => <dd key={path}><Link href={path} onClick={() => { setOpen(false); setProductsOpen(false); }}><i aria-hidden="true" />{name}</Link></dd>)}
                   <dt className="category-more"><Link href={category.href} onClick={() => { setOpen(false); setProductsOpen(false); }}><i aria-hidden="true" />More</Link></dt>
-                  <dt className="category-picture"><Link className="category-image" href={category.href} aria-label={`See ${category.name}`} onClick={() => { setOpen(false); setProductsOpen(false); }}><Image src={category.image} alt={category.name} width={400} height={300} sizes="200px" loading="eager" unoptimized /></Link></dt>
+                  <dt className="category-picture"><Link className="category-image" href={category.href} aria-label={`See ${category.name}`} onClick={() => { setOpen(false); setProductsOpen(false); }}><Image src={category.image} alt={category.name} width={400} height={300} sizes="200px" loading="lazy" unoptimized /></Link></dt>
                 </dl>)}
               </div>
             </>}

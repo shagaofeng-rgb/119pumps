@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { archiveImage } from "@/lib/archive-images";
 import { contactPath, productCategory, types, type InteriorPage } from "@/lib/interior";
 
 export function LocalLink(props: ComponentProps<typeof Link>) {
@@ -52,7 +53,7 @@ export function Card({ page, action = "View details", photo, editorial = false, 
   const [type, icon] = types[page.t] ?? ["Information", "files"];
   const src = photo ?? page.photos?.[0];
   return <LocalLink href={page.p} className={`card${editorial ? " editorial" : ""}`}>
-    <div className="card-image">{src ? <Photo src={src} alt="" eager={eager} /> : <Icon name={icon} />}</div>
+    <div className="card-image">{src ? <Photo src={archiveImage(src)} alt="" eager={eager} /> : <Icon name={icon} />}</div>
     <div className="card-text">
       <small>{page.t === "product" ? productCategory(page)?.name ?? type : type}</small>
       <h3>{page.name}</h3>

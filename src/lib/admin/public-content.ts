@@ -1,7 +1,6 @@
 import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
-import { connection } from "next/server";
 import { interiorPage, listingEntries, productCategory, productCategories, type InteriorPage } from "@/lib/interior";
 import { adminDb } from "./db";
 import { databaseUrl, publicSiteSlug } from "./config.mjs";
@@ -30,7 +29,6 @@ const publicRows = unstable_cache(async () => {
 
 export const getPublicContent = cache(async (): Promise<PublicContent> => {
   if (process.env.ADMIN_PUBLIC_CMS !== "true" || !databaseUrl()) return empty;
-  await connection();
   const now = Date.now();
   const result: PublicContent = new Map();
   for (const row of await publicRows()) {

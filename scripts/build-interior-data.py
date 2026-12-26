@@ -40,6 +40,9 @@ def clean(b):
         if x.parent: x.decompose()
     allowed=set('h1 h2 h3 h4 h5 h6 p br hr ul ol li strong b em i small sup sub blockquote figure figcaption img table thead tbody tfoot tr td th a'.split())
     for x in b.find_all():
+        if x.name=='h1':
+            if x.find_parent(['td','th']): x.unwrap(); continue
+            x.name='h2'
         if x.name not in allowed: x.unwrap(); continue
         attrs=x.attrs; x.attrs={}
         if x.name=='img':
@@ -122,7 +125,17 @@ for raw,x in source.items():
                 tables=''.join(technical)
                 if data:data[1]='<h2>Model specifications</h2>'+tables+data[1]
                 else:sections.append(['Technical data','<h2>Model specifications</h2>'+tables])
-            d['sections']=sections
+            technical_tables={
+                str(table) for heading,body in sections if re.search(r'technical|specifications',heading,re.I)
+                for table in BeautifulSoup(body,'html.parser').find_all('table')
+            }
+            for section in sections:
+                if not technical_tables or not re.search(r'overview|introduction',section[0],re.I): continue
+                intro=BeautifulSoup(section[1],'html.parser')
+                for table in intro.find_all('table'):
+                    if str(table) in technical_tables: table.decompose()
+                section[1]=str(intro).strip()
+            d['sections']=[section for section in sections if section[1]]
         d['related']=links(b.select_one('.sub_right'),'/'+'/'.join(p.strip('/').split('/')[:-1])+'/')[:14]
     elif t in ('article','faq','case'):
         wrap=b.select_one('.sub_infor') or b

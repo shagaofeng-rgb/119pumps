@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { getInquirySettings } from "@/config/identity";
+import { getInquiryNotificationSettings, getInquirySettings } from "@/config/identity";
 import { inquiryReference } from "@/lib/inquiry-fields";
 import { readInquiryJson } from "@/lib/inquiry-http";
 import { notifyInquiry } from "@/lib/inquiry-notifications";
@@ -9,9 +9,10 @@ export const maxDuration = 20;
 
 export async function POST(request: Request) {
   const settings = getInquirySettings();
-  if (!settings || settings.retryToken.length < 32) return new Response(null, { status: 404 });
+  const notification = getInquiryNotificationSettings();
+  if (!settings || !notification || notification.retryToken.length < 32) return new Response(null, { status: 404 });
   const supplied = Buffer.from(request.headers.get("authorization") ?? "");
-  const expected = Buffer.from(`Bearer ${settings.retryToken}`);
+  const expected = Buffer.from(`Bearer ${notification.retryToken}`);
   if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
     return new Response(null, { status: 401 });
   }
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const state = await notifyInquiry(settings, reference);
+    const state = await notifyInquiry(settings, notification, reference);
     const status = state === "accepted" ? 200 : state === "unavailable" ? 409 : 503;
     return Response.json({ state }, { status });
   } catch (error) {

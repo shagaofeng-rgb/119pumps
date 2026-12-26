@@ -33,11 +33,11 @@ Replace the brand placeholder, company-specific copy, certifications, contact de
 
 ## Project enquiries
 
-Set only approved public fields from `.env.example`. The contact page shows those channels whenever configured. The online form requires `INQUIRY_ENABLED=true` and a complete server configuration. Keep it disabled until the database and mail setup have been verified.
+Set only approved public fields from `.env.example`. The contact page shows those channels whenever configured. The online form requires `INQUIRY_ENABLED=true`, a migrated database and a rate limit secret. Every successful submission is stored in the authenticated enquiry inbox.
 
-1. Use a PostgreSQL database approved for 119pumps. Apply `db/inquiries.sql` to that database. Configure `INQUIRY_DATABASE_URL` with a TLS-verified connection in production. The application role needs SELECT, INSERT and UPDATE on `pump_inquiries`.
-2. Verify a sender domain in Resend and set `INQUIRY_FROM_EMAIL`, `INQUIRY_RESEND_API_KEY` and the approved private `INQUIRY_RECIPIENT_EMAIL` in the deployment. Set `INQUIRY_RATE_LIMIT_KEY` to a stable random secret of at least 32 characters. Optionally set a separate random secret of at least 32 characters in `INQUIRY_NOTIFICATION_RETRY_TOKEN`.
-3. Enable the form, redeploy and submit a controlled test enquiry. Use the reference to verify the record and confirm receipt in the approved mailbox.
+1. Use a PostgreSQL database approved for 119pumps and run `pnpm admin:migrate`. Configure `ADMIN_DATABASE_URL` with a TLS-verified application connection. Set `INQUIRY_RATE_LIMIT_KEY` to a stable random secret of at least 32 characters.
+2. To receive email notifications, verify a sender domain in Resend and set `INQUIRY_FROM_EMAIL`, `INQUIRY_RESEND_API_KEY` and the approved private `INQUIRY_RECIPIENT_EMAIL`. Optionally set a separate random secret of at least 32 characters in `INQUIRY_NOTIFICATION_RETRY_TOKEN` for retries.
+3. Enable the form, redeploy and submit a controlled test enquiry. Use the reference to verify the record in the inbox and confirm delivery in the approved mailbox when email is configured.
 
 The database keeps the enquiry reference and contact details. Record lookups use authenticated database access. The same normalized enquiry reuses its reference for 24 hours. New enquiries are limited to three per email address and eight per source IP in 15 minutes.
 

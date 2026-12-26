@@ -61,7 +61,9 @@ export function enforceSite(identity: AdminIdentity, slug: string | undefined, p
   if (!site || (permission && !can(site.role, permission))) {
     throw new AdminError(403, "PERMISSION_DENIED", "当前账号没有访问此站点或功能的权限。");
   }
-  if (["super_admin", "site_admin"].includes(site.role) && !(identity.session as { mfaVerified?: boolean }).mfaVerified) {
+  if (["super_admin", "site_admin"].includes(site.role) &&
+    !(identity.session as { mfaVerified?: boolean }).mfaVerified &&
+    authSettings()?.localMfaExemptUserId !== identity.user.id) {
     throw new AdminError(403, "MFA_REQUIRED", "请先完成两步验证。");
   }
   return { identity, site };

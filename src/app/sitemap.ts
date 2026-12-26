@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { canonicalSiteOrigin } from "@/config/site";
+import { archiveMetadata, archivePageIsPending } from "@/lib/archive-seo";
 import { canonicalPagePath } from "@/lib/links";
 import { getAllPages } from "@/lib/site";
 import { interiorPage } from "@/lib/interior";
@@ -10,14 +11,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries = await getPublicContent();
 
   const archive: MetadataRoute.Sitemap = getAllPages().flatMap((page) => {
-    if (page.type === "placeholder" || page.html.includes("identity-content-pending")) return [];
-
     const canonicalPath = canonicalPagePath(page.path);
-    if (interiorPage(canonicalPath)?.pending) return [];
     if (seen.has(canonicalPath)) return [];
     seen.add(canonicalPath);
     const entry = entries.get(canonicalPath);
     if (entry?.archived || entry?.doc?.noindex) return [];
+    if (!entry?.doc && (archivePageIsPending(page, interiorPage(canonicalPath)) || archiveMetadata[canonicalPath]?.canonical)) return [];
 
     return [{
       url: new URL(canonicalPath, `${canonicalSiteOrigin}/`).toString(),

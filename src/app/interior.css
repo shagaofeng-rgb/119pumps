@@ -149,3 +149,4 @@
   }
 }
 .interior .managed-copy {white-space:pre-wrap;overflow-wrap:anywhere}
+.product.product-no-gallery{grid-template-columns:minmax(0,1fr)}

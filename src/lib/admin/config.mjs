@@ -1,5 +1,6 @@
 export const publicSiteSlug = "119pumps";
 export const authPath = "/api/v1/auth";
+const loopbackHosts = ["127.0.0.1", "localhost", "[::1]"];
 
 export function databaseUrl() {
   return process.env.ADMIN_DATABASE_URL?.trim() || process.env.INQUIRY_DATABASE_URL?.trim() || "";
@@ -8,13 +9,20 @@ export function databaseUrl() {
 export function authSettings() {
   const connection = databaseUrl();
   const secret = process.env.ADMIN_AUTH_SECRET?.trim();
-  const configuredOrigin = process.env.ADMIN_AUTH_ORIGIN?.trim();
+  const previewUrl = process.env.VERCEL === "1" && process.env.VERCEL_ENV === "preview" ? process.env.VERCEL_URL : undefined;
+  const previewOrigin = previewUrl && /^[a-z0-9-]+\.vercel\.app$/i.test(previewUrl) ? `https://${previewUrl}` : undefined;
+  const configuredOrigin = process.env.ADMIN_AUTH_ORIGIN?.trim() || previewOrigin;
   if (!connection || !secret || secret.length < 32 || !configuredOrigin) return;
   try {
     const origin = new URL(configuredOrigin);
-    const local = ["127.0.0.1", "localhost", "[::1]"].includes(origin.hostname);
+    const local = loopbackHosts.includes(origin.hostname);
     if ((origin.protocol !== "https:" && !(local && origin.protocol === "http:")) || origin.origin !== configuredOrigin) return;
-    return { connection, secret, origin: origin.origin, local };
+    const exemptUserId = process.env.ADMIN_LOCAL_MFA_EXEMPT_USER_ID?.trim();
+    const database = exemptUserId && local && process.env.NODE_ENV === "development" && process.env.VERCEL !== "1" && URL.canParse(connection)
+      ? new URL(connection) : undefined;
+    const localMfaExemptUserId = database && loopbackHosts.includes(database.hostname) &&
+      !database.searchParams.has("host") && !database.searchParams.has("hostaddr") ? exemptUserId : undefined;
+    return { connection, secret, origin: origin.origin, local, localMfaExemptUserId };
   } catch {
     return;
   }

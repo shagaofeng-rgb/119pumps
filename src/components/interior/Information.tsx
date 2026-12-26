@@ -53,7 +53,7 @@ function InformationHub({ page }: { page: InteriorPage }) {
   </>;
 }
 
-function EnquiryGuide({ page }: { page: InteriorPage }) {
+export function EnquiryGuide({ page }: { page: InteriorPage }) {
   return <>
     <Heading page={{ ...page, name: "Pump enquiry checklist" }} kicker="Purchasing guide"
       summary="Prepare the information needed to compare equipment and request model-specific documents." />
@@ -127,7 +127,6 @@ function pendingSections(page: InteriorPage): { tabs?: string[]; summary: string
 
 export function Pending({ page }: { page: InteriorPage }) {
   if (page.p === "/service.html" || page.p === "/company-profile.html") return <InformationHub page={page} />;
-  if (page.p === "/shopping-guide.html") return <EnquiryGuide page={page} />;
   const info = pendingSections(page);
   const faq = page.p.startsWith("/faq/");
   const news = page.p.startsWith("/industry-news/") || page.p.startsWith("/company-news");

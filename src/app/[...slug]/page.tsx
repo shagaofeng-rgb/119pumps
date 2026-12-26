@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { InteriorShell } from "@/components/interior/Shell";
 import { InteriorContent } from "@/components/interior/Content";
 import { canonicalSiteOrigin } from "@/config/site";
+import { archiveMetadata, archivePageIsPending } from "@/lib/archive-seo";
 import { canonicalPagePath } from "@/lib/links";
 import { getAllPages, getPage } from "@/lib/site";
 import { contactPath, interiorPage, listingEntries, productCategory } from "@/lib/interior";
@@ -39,24 +40,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...(entry.doc.image ? { openGraph: { images: [entry.doc.image] } } : {}),
   };
   if (!page) return {};
-  const pending = view?.pending || page.type === "placeholder" || page.html.includes("identity-content-pending");
-  const isResourceHub = ["/service.html", "/shopping-guide.html", "/company-profile.html"].includes(canonicalPath);
-  let title = page.title || "Page";
-  let description = page.description || undefined;
+  const pending = archivePageIsPending(page, view);
+  const editorial = archiveMetadata[canonicalPath];
+  const isResourceHub = ["/service.html", "/company-profile.html"].includes(canonicalPath);
+  let title = page.title || view.name;
+  let description = page.description || view.excerpt || undefined;
   if (view?.t === "product") {
     title = view.name;
     const category = productCategory(view)?.name;
     const materials = view.sections?.length ? "View product images, specifications and technical information." : "View the product images and available specifications.";
     description = `${view.name}${category && !view.name.toLowerCase().includes(category.toLowerCase()) ? ` in ${category}` : ""}. ${view.verificationNote ?? materials}`;
   } else if (view && ["product-list", "faq-list", "news-list", "index", "gallery"].includes(view.t)) {
-    title = view.name;
+    title = view.t === "gallery" && canonicalPath !== "/gellary" ? `${view.name} Photos` : view.name;
     const firstItems = listingEntries(view).slice(0, 2).map((entry) => entry.name).join("; ");
     if (firstItems) description = `${view.name}. Includes ${firstItems}.`.slice(0, 180);
   }
   return {
-    title,
-    description: pending ? "Information and related resources." : description,
-    alternates: { canonical: new URL(canonicalPath, `${canonicalSiteOrigin}/`).toString() },
+    title: editorial?.title ?? title,
+    description: pending ? "Information and related resources." : editorial?.description ?? description,
+    alternates: { canonical: new URL(editorial?.canonical ?? canonicalPath, canonicalSiteOrigin).toString() },
     ...(pending ? { robots: { index: false, follow: isResourceHub } } : {}),
   };
 }

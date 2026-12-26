@@ -1,5 +1,5 @@
 import { after, type NextRequest } from "next/server";
-import { getInquirySettings } from "@/config/identity";
+import { getInquiryNotificationSettings, getInquirySettings } from "@/config/identity";
 import { canonicalSiteOrigin } from "@/config/site";
 import type { InquiryResponse } from "@/lib/inquiry-fields";
 import { readInquiryJson } from "@/lib/inquiry-http";
@@ -64,9 +64,10 @@ export async function POST(request: NextRequest) {
           and v.last_seen_at>now()-interval '30 minutes'`;
     } catch { console.error("Inquiry analytics association could not be recorded"); }
   });
-  after(async () => {
+  const notification = getInquiryNotificationSettings();
+  if (notification) after(async () => {
     try {
-      await notifyInquiry(settings, reference);
+      await notifyInquiry(settings, notification, reference);
     } catch (error) {
       console.error("Could not update inquiry notification", reference, inquiryDatabaseErrorCode(error));
     }

@@ -1,5 +1,5 @@
 import data from "@/data/interior.json";
-import { canonicalPagePath } from "./links";
+import { canonicalPagePath, normalizeLegacyHtmlLinks } from "./links";
 
 export type InteriorPage = {
   p: string;
@@ -42,7 +42,8 @@ for (const page of all) {
 for (const list of pagination.values()) list.sort((a, b) => (a.page ?? 1) - (b.page ?? 1));
 
 export const contactPath = "/contact.html";
-export const servicePaths = ["/service.html", "/service-guarantee.html", "/shopping-guide.html", "/method-of-payment.html", "/the-contract-sample"];
+export const purchasingGuidePath = "/shopping-guide.html";
+export const servicePaths = ["/service.html", "/service-guarantee.html", purchasingGuidePath, "/method-of-payment.html", "/the-contract-sample"];
 export const certificatePaths = ["/certificate", "/certificate/domestic", "/certificate/international"];
 export const companyPaths = ["/company-profile.html", "/history", "/factory-show", "/customer-witness", "/certificate"];
 export const mediaPaths = ["/factory-show", "/video", "/test-video", "/panorama", "/gellary"];
@@ -68,6 +69,17 @@ export function interiorPage(path: string) {
   const key = canonicalPagePath(path);
   if (key === "/panorama") return panoramaPage;
   return Object.hasOwn(pages, key) ? pages[key] : undefined;
+}
+
+export function archiveBodyHtml(html: string) {
+  return normalizeLegacyHtmlLinks(html).replace(
+    /<a\b[^>]*\shref=(?:"([^"]+)"|'([^']+)')[^>]*>([\s\S]*?)<\/a>/gi,
+    (anchor: string, doubleHref: string | undefined, singleHref: string | undefined, content: string) => {
+      const path = (doubleHref ?? singleHref ?? "").split(/[?#]/, 1)[0];
+      if (!/^\/(products|fire-pump-system)\//.test(path)) return anchor;
+      return interiorPage(path)?.t === "placeholder" ? content : anchor;
+    },
+  );
 }
 
 export function pagesOfType(type: string) {

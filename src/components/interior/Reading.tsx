@@ -1,4 +1,4 @@
-import { pagesOfType, parentPage, references, types, type InteriorPage } from "@/lib/interior";
+import { archiveBodyHtml, pagesOfType, parentPage, references, types, type InteriorPage } from "@/lib/interior";
 import { Action, Banner, Card, Heading, Icon, LocalLink, Notice, Photo, Section, SectionHeading } from "./ui";
 import { ProductMedia } from "./ProductMedia";
 
@@ -15,7 +15,7 @@ export function Reading({ page }: { page: InteriorPage }) {
       {page.date && <div className="meta"><Icon name="calendar" /><time dateTime={page.date}>{page.date}</time></div>}
       {page.plainBody ? <div className="rich">{page.photos?.[0] && <Photo src={page.photos[0]} alt={page.photoAlt || page.name} />}
         <p className="managed-copy">{page.plainBody}</p></div>
-        : page.body ? <div className="rich" dangerouslySetInnerHTML={{ __html: page.body }} /> : <Notice>Source text is not available.</Notice>}
+        : page.body ? <div className="rich" dangerouslySetInnerHTML={{ __html: archiveBodyHtml(page.body) }} /> : <Notice>Source text is not available.</Notice>}
       {page.sourceUrl && <a className="text-link" href={page.sourceUrl} rel="noreferrer">Read the source</a>}
       {isCase && <Banner title="Planning a similar project?">Have your site conditions and required performance ready when you enquire.</Banner>}
       {isFaq && <div className="actions"><Action href="/products">Browse equipment</Action></div>}
