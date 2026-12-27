@@ -57,6 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   return {
     title: editorial?.title ?? title,
+    ...(canonicalPath === "/industry-news/trailer-pump-dispatch-ready-hose-kits.html" ? { openGraph: { type: "article" as const, title, description, images: [new URL("/editorial/trailer-pump-dispatch-ready-hose-kits.webp", canonicalSiteOrigin).toString()] } } : {}),
     description: pending ? "Information and related resources." : editorial?.description ?? description,
     alternates: { canonical: new URL(editorial?.canonical ?? canonicalPath, canonicalSiteOrigin).toString() },
     ...(pending ? { robots: { index: false, follow: isResourceHub } } : {}),
