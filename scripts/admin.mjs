@@ -77,7 +77,7 @@ async function createUser() {
     await tx`delete from admin_auth_sessions where "userId" = ${id}`;
     await tx`insert into admin_audit (site_id,action,target) values (${site},'member.provisioned',${id})`;
   });
-  console.log("The account is assigned to the requested site. Administrator accounts must enroll in two-step verification.");
+  console.log("The account is assigned to the requested site. Administrator accounts require two-step verification by default.");
 }
 
 async function cleanAnalytics() {

@@ -28,6 +28,24 @@ export function authSettings() {
   }
 }
 
+/**
+ * A password-only account is scoped to one existing site membership.
+ * An enrolled authenticator always takes precedence over configuration.
+ * @param {{id:string, twoFactorEnabled?:boolean|null}} user
+ * @param {{role:string, slug:string, domain:string}} site
+ */
+export function requiresAdminMfa(user, site) {
+  if (site.role !== "site_admin" && site.role !== "super_admin") return false;
+  if (user.twoFactorEnabled || !user.id) return true;
+  const settings = authSettings();
+  if (settings?.localMfaExemptUserId === user.id) return false;
+  const passwordOnlyId = process.env.ADMIN_PASSWORD_ONLY_USER_ID?.trim();
+  const passwordOnly = process.env.VERCEL === "1" && process.env.VERCEL_ENV === "production" &&
+    site.slug === publicSiteSlug && site.role === "site_admin" &&
+    settings?.origin === `https://${site.domain}` && passwordOnlyId === user.id;
+  return !passwordOnly;
+}
+
 export function resetMailSettings() {
   const from = process.env.ADMIN_RESET_MAIL_FROM?.trim();
   const key = process.env.ADMIN_RESET_MAIL_API_KEY?.trim();

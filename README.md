@@ -60,7 +60,9 @@ pnpm admin:import
 pnpm dev
 ```
 
-Use `pnpm admin:user <username> <email> [role] [site]` to provision an account or assign its site role. Pass the initial password through standard input. Accounts require an initial password of 12–128 characters. The default role is `site_admin` for the `119pumps` site. Administrators enter their current password once to enroll a TOTP authenticator. Store the recovery codes securely. Password reset requires an approved sender in `ADMIN_RESET_MAIL_FROM` and `ADMIN_RESET_MAIL_API_KEY`.
+Use `pnpm admin:user <username> <email> [role] [site]` to provision an account or assign its site role. Pass the initial password through standard input. Accounts require an initial password of 12–128 characters. The default role is `site_admin` for the `119pumps` site. Password reset requires an approved sender in `ADMIN_RESET_MAIL_FROM` and `ADMIN_RESET_MAIL_API_KEY`.
+
+Administrators use an authenticator by default. A Vercel production deployment can allow password-only sign-in for one unenrolled `site_admin` by setting the server-only `ADMIN_PASSWORD_ONLY_USER_ID` to that account's database ID. It applies only to the 119pumps site at its configured HTTPS origin. Both username and email resolve to the same account. To restore required enrollment, remove the setting and redeploy. Existing authenticators remain required. Run `node --test scripts/admin-mfa.test.mjs` to check the policy.
 
 - `ADMIN_PUBLIC_CMS=true` publishes approved content snapshots to the website and Sitemap. The existing archive also remains available wherever there is no published change. A saved draft has no public URL until published. Existing paths are locked in the editor. Scheduling uses the selected site's IANA timezone.
 - `ADMIN_PUBLIC_ANALYTICS=true` shows analytics preferences on the public website. Collection starts after consent and stops after withdrawal. The reports reflect consenting browsers. Set `ADMIN_ANALYTICS_RETENTION_DAYS` to the approved period and run `pnpm admin:retention` from the approved scheduler.
