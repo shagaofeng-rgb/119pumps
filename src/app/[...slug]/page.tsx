@@ -58,6 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: editorial?.title ?? title,
     ...(canonicalPath === "/industry-news/mobile-pump-upstream-of-drain-restriction.html" ? { openGraph: { type: "article" as const, title, description, images: [new URL("/editorial/mobile-pump-upstream-of-drain-restriction.webp", canonicalSiteOrigin).toString()] } } : {}),
+    ...(canonicalPath === "/industry-news/split-case-mobile-pump-fleet-maintenance.html" ? { openGraph: { type: "article" as const, title, description, images: [new URL("/editorial/split-case-mobile-pump-fleet-maintenance.webp", canonicalSiteOrigin).toString()] } } : {}),
     ...(canonicalPath === "/industry-news/trailer-pump-dispatch-ready-hose-kits.html" ? { openGraph: { type: "article" as const, title, description, images: [new URL("/editorial/trailer-pump-dispatch-ready-hose-kits.webp", canonicalSiteOrigin).toString()] } } : {}),
     description: pending ? "Information and related resources." : editorial?.description ?? description,
     alternates: { canonical: new URL(editorial?.canonical ?? canonicalPath, canonicalSiteOrigin).toString() },
