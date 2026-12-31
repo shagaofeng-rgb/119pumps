@@ -35,13 +35,14 @@ export async function listContent(access: AdminAccess, kind: ContentKind, params
   const q = "%" + filter.q + "%";
   const status = one(params, "status");
   const statusScope = status === "draft" ? db`and not legacy and published is null and scheduled is null and archived_at is null`
-    : status === "published" ? db`and archived_at is null and (published is not null or schedule_at <= now() or legacy)`
-    : status === "scheduled" ? db`and archived_at is null and schedule_at > now()`
+    : status === "published" ? db`and archived_at is null and (published is not null or (kind <> 'article' and schedule_at <= now()) or legacy)`
+    : status === "scheduled" ? db`and archived_at is null and kind <> 'article' and schedule_at > now()`
     : status === "archived" ? db`and archived_at is not null` : db``;
   const where = db`site_id=${access.site.id} and kind=${kind} and (path ilike ${q} or draft->>'title' ilike ${q} or draft->>'sku' ilike ${q}) ${statusScope}`;
   const [rows, [total]] = await Promise.all([
     db<(Pick<Entry, "id" | "path" | "legacy" | "schedule_at" | "archived_at" | "updated_at"> & { published: boolean; title: string; sku: string })[]>`
-      select id,path,legacy,(published is not null) as published,schedule_at,archived_at,updated_at,
+      select id,path,legacy,(published is not null) as published,
+        case when kind <> 'article' then schedule_at end as schedule_at,archived_at,updated_at,
         draft->>'title' as title,draft->>'sku' as sku from admin_content where ${where}
       order by updated_at desc,id limit ${filter.size} offset ${filter.offset}`,
     db<{ count: number }[]>`select count(*)::int as count from admin_content where ${where}`,
@@ -140,6 +141,9 @@ export async function writeContent(access: AdminAccess, kind: ContentKind, body:
   if (["publish", "schedule", "archive"].includes(operation) && !can(access.site.role, "publish")) {
     throw new AdminError(403, "PUBLISH_FORBIDDEN", "当前角色没有发布权限。");
   }
+  if (kind === "article" && operation === "schedule") {
+    throw new AdminError(400, "ARTICLE_SCHEDULE_DISABLED", "新闻排期已停用，请保存草稿或手动发布。");
+  }
   const db = adminDb();
   let result: { id: string; path: string; version: number; category: string; previousCategory?: string };
   try {
@@ -184,7 +188,7 @@ export async function writeContent(access: AdminAccess, kind: ContentKind, body:
       let scheduled = existing?.scheduled ?? null;
       let scheduleAt = existing?.schedule_at ?? null;
       let archiveAt = existing?.archived_at ?? null;
-      if (scheduled && scheduleAt && scheduleAt <= now) {
+      if (kind !== "article" && scheduled && scheduleAt && scheduleAt <= now) {
         published = scheduled; publishAt = scheduleAt; scheduled = null; scheduleAt = null; archiveAt = null;
       }
       if (operation === "publish") {
