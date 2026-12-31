@@ -22,10 +22,10 @@ export async function CatalogPage({ access, params, kind }: { access: AdminAcces
       {edit === "new" || entry ? <Editor access={access} kind={kind} entry={entry} preview={one(params, "preview") === "1"} /> : <Empty>没有找到该内容。</Empty>}</>;
   }
   const data = await listContent(access, kind, params);
-  return <><PageHeading title={kind === "article" ? "新闻与内容" : nameByKind[kind] + "管理"} description="管理草稿、公开版本和发布排期。">
+  return <><PageHeading title={kind === "article" ? "新闻与内容" : nameByKind[kind] + "管理"} description={kind === "article" ? "管理新闻草稿和已发布内容。" : "管理草稿、公开版本和发布排期。"}>
     <Link className="ops-primary" href={opsLink(section, site.slug, { edit: "new" })}>新建{nameByKind[kind]}</Link></PageHeading>
     <ListFilter site={site.slug} {...data}><label>状态<select name="status" defaultValue={one(params, "status") ?? ""}>
-      <option value="">全部状态</option>{Object.entries(states).filter(([state]) => state !== "archive").map(([state, label]) =>
+      <option value="">全部状态</option>{Object.entries(states).filter(([state]) => state !== "archive" && (kind !== "article" || state !== "scheduled")).map(([state, label]) =>
         <option key={state} value={state}>{label}</option>)}
     </select></label></ListFilter>
     <Panel title={nameByKind[kind] + "列表"}>
@@ -83,17 +83,17 @@ async function Editor({ access, kind, entry, preview }: { access: AdminAccess; k
           <label>SEO 摘要<textarea name="seoDescription" maxLength={200} rows={2} defaultValue={doc.seoDescription} /></label>
           <label className="ops-check"><input name="noindex" type="checkbox" defaultChecked={doc.noindex} />禁止编入索引</label>
         </details>
-        {can(site.role, "publish") && <label>排期时间（{site.timezone}）<input type="datetime-local" name="schedule_at" /></label>}
+        {kind !== "article" && can(site.role, "publish") && <label>排期时间（{site.timezone}）<input type="datetime-local" name="schedule_at" /></label>}
         <div className="ops-actions"><button className="ops-primary" name="operation" value="save">保存草稿</button>
           {can(site.role, "publish") && <><button className="ops-button" name="operation" value="publish" data-confirm="确认发布此版本到官网？">发布</button>
-            <button className="ops-button" name="operation" value="schedule" data-confirm="确认按所选时间发布？">排期</button>
+            {kind !== "article" && <button className="ops-button" name="operation" value="schedule" data-confirm="确认按所选时间发布？">排期</button>}
             {entry && <button className="ops-button" name="operation" value="archive" data-confirm="确认从官网下架这条内容？">下架</button>}</>}
         </div>
       </SaveForm>
     </Panel>
     <div className="ops-stack">
-      <Panel title="发布状态" action={<Status>{entry ? states[contentStatus(entry)] : "新草稿"}</Status>}>
-        {entry && <><code>{entry.path}</code><p className="ops-muted">已保存版本 {entry.version}</p>{entry.schedule_at && <p>排期 {atTime(entry.schedule_at, site.timezone)}</p>}</>}
+      <Panel title="发布状态" action={<Status>{entry ? states[contentStatus(kind === "article" ? { ...entry, schedule_at: null } : entry)] : "新草稿"}</Status>}>
+        {entry && <><code>{entry.path}</code><p className="ops-muted">已保存版本 {entry.version}</p>{kind !== "article" && entry.schedule_at && <p>排期 {atTime(entry.schedule_at, site.timezone)}</p>}</>}
         {image && <Image className="ops-preview-media" src={image} width={300} height={140} alt={doc.alt} unoptimized />}
         {can(site.role, "catalog") && <Link href={opsLink("media", site.slug)}>打开素材库</Link>}
       </Panel>

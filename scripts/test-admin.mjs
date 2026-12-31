@@ -168,12 +168,16 @@ try {
   const future = new Date(Date.now() + 85000);
   const localTime = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai", dateStyle: "short", timeStyle: "short" }).format(future).replace(" ", "T");
   const article = "/industry-news/qa-schedule-" + mark + ".html";
-  const scheduledTitle = "QA scheduled article " + mark;
+  const manualTitle = "QA manual article " + mark;
   await expectStatus(await api(desktop, "/api/v1/content/article", "POST", {
-    slug: "qa-schedule-" + mark, title: scheduledTitle, body: "Testing timed publication on loopback.",
+    slug: "qa-schedule-" + mark, title: manualTitle, body: "Testing disabled scheduling on loopback.",
     schedule_at: localTime, operation: "schedule", noindex: true,
-  }), 200);
+  }), 400);
   assert.equal((await api(ordinary, article)).status(), 404);
+  await expectStatus(await api(desktop, "/api/v1/content/article", "POST", {
+    slug: "qa-schedule-" + mark, title: manualTitle, body: "Testing manual publication on loopback.",
+    operation: "publish", noindex: true,
+  }), 200);
 
   await guest.goto(base + product + "?utm_source=facebook&utm_medium=paid_social", { waitUntil: "domcontentloaded" });
   await guest.getByRole("button", { name: "Decline", exact: true }).click();
@@ -250,11 +254,11 @@ try {
   assert.equal((await api(ordinary, "/.env")).status(), 404);
   assert.equal((await api(ordinary, "/.git/config")).status(), 404);
   pass("密码重置和会话清除、配置文件不可公开读取");
-  await waitFor(async () => (await api(ordinary, article)).status() === 200, "Scheduled article did not become public", 230);
+  await waitFor(async () => (await api(ordinary, article)).status() === 200, "Manually published article did not become public", 30);
   const articleHtml = await expectStatus(await api(ordinary, article), 200);
-  assert.ok(articleHtml.includes(scheduledTitle) && articleHtml.includes("noindex"));
+  assert.ok(articleHtml.includes(manualTitle) && articleHtml.includes("noindex"));
   assert.ok(!(await expectStatus(await api(ordinary, "/sitemap.xml"), 200)).includes(article));
-  pass("文章按站点本地时间自动发布，noindex 内容不进入 Sitemap");
+  pass("拒绝新闻排期、保留手动发布，noindex 内容不进入 Sitemap");
   await writeFile(artifacts + "/verification.json", JSON.stringify({ passed: evidence, mode: "isolated-local-qa", run: randomUUID() }, null, 2));
 } catch (error) {
   const message = error instanceof Error ? error.stack ?? error.message : String(error);

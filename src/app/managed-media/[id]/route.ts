@@ -18,7 +18,7 @@ export async function GET(request: Request, { params }: RouteContext<"/managed-m
       [file] = await db<{ bytes: Buffer }[]>`
         select m.bytes from admin_media m join admin_sites s on s.id=m.site_id
         where m.id=${id} and s.slug=${publicSiteSlug} and exists (
-          select 1 from admin_content c cross join lateral (select case when c.schedule_at<=now() then c.scheduled
+          select 1 from admin_content c cross join lateral (select case when c.kind <> 'article' and c.schedule_at<=now() then c.scheduled
             when c.archived_at is null then c.published end as payload) live
           where c.site_id=m.site_id and (live.payload->>'image'=${destination} or live.payload->'gallery' ? ${destination})
         )`;
